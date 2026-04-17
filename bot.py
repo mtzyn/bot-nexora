@@ -18,13 +18,13 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 COGS = ["cogs.welcome", "cogs.verification", "cogs.logs", "cogs.antiraid", "cogs.youtube", "cogs.tickets"]
 
 ACTIVIDADES = itertools.cycle([
-    (discord.ActivityType.watching,   "a osheito_o 🎥"),
-    (discord.ActivityType.watching,   "a marushansito 🎮"),
-    (discord.ActivityType.playing,    "Minecraft ⛏️"),
-    (discord.ActivityType.listening,  "a la comunidad 🎧"),
-    (discord.ActivityType.watching,   "El calabozo 🏰"),
-    (discord.ActivityType.playing,    "con los tickets 🎫"),
-    (discord.ActivityType.watching,   "quién se verifica ✅"),
+    (discord.ActivityType.watching,   "Viendo a osheito_o 🎥"),
+    (discord.ActivityType.watching,   "Viendo a marushansito 🎮"),
+    (discord.ActivityType.playing,    "Jugando Minecraft ⛏️"),
+    (discord.ActivityType.listening,  "Escuchando a la comunidad 🎧"),
+    (discord.ActivityType.watching,   "Viendo el calabozo 🏰"),
+    (discord.ActivityType.playing,    "Jugando con los tickets 🎫"),
+    (discord.ActivityType.watching,   "Viendo quién se verifica ✅"),
 ])
 
 @bot.event
