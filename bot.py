@@ -1,7 +1,8 @@
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 import asyncio
 import os
+import itertools
 from dotenv import load_dotenv
 import config
 
@@ -16,6 +17,16 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 COGS = ["cogs.welcome", "cogs.verification", "cogs.logs", "cogs.antiraid", "cogs.youtube", "cogs.tickets"]
 
+ACTIVIDADES = itertools.cycle([
+    (discord.ActivityType.watching,   "a osheito_o 🎥"),
+    (discord.ActivityType.watching,   "a marushansito 🎮"),
+    (discord.ActivityType.playing,    "Minecraft ⛏️"),
+    (discord.ActivityType.listening,  "a la comunidad 🎧"),
+    (discord.ActivityType.watching,   "El calabozo 🏰"),
+    (discord.ActivityType.playing,    "con los tickets 🎫"),
+    (discord.ActivityType.watching,   "quién se verifica ✅"),
+])
+
 @bot.event
 async def on_ready():
     for cog in COGS:
@@ -28,13 +39,25 @@ async def on_ready():
     guild = discord.Object(id=config.GUILD_ID)
     bot.tree.copy_global_to(guild=guild)
     await bot.tree.sync(guild=guild)
-    await bot.change_presence(
-        activity=discord.Activity(
-            type=discord.ActivityType.watching,
-            name="la comunidad de YouTube"
-        )
-    )
+    rotar_actividad.start()
     print(f"\n✅ Bot listo como {bot.user} (ID: {bot.user.id})")
     print(f"   Servidores: {len(bot.guilds)}")
+
+@tasks.loop(minutes=30)
+async def rotar_actividad():
+    tipo, nombre = next(ACTIVIDADES)
+    if tipo == discord.ActivityType.playing:
+        activity = discord.Game(name=nombre)
+    elif tipo == discord.ActivityType.listening:
+        activity = discord.Activity(type=discord.ActivityType.listening, name=nombre)
+    elif tipo == discord.ActivityType.watching:
+        activity = discord.Activity(type=discord.ActivityType.watching, name=nombre)
+    else:
+        activity = discord.Activity(type=tipo, name=nombre)
+    await bot.change_presence(activity=activity)
+
+@rotar_actividad.before_loop
+async def before_rotar():
+    await bot.wait_until_ready()
 
 bot.run(os.getenv("DISCORD_TOKEN"))
