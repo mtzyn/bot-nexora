@@ -154,14 +154,15 @@ class Verification(commands.Cog):
             color=config.COLOR_NORMAS
         )
         normas = [
-            ("1️⃣ Respeto", "Trata a todos con respeto. El acoso, discriminación o insultos no son tolerados."),
-            ("2️⃣ Sin spam", "No envíes mensajes repetidos, floods ni publicidad no autorizada."),
-            ("3️⃣ Contenido apropiado", "Usa cada canal para su propósito. NSFW está prohibido."),
-            ("4️⃣ Sin piratería", "No compartas contenido pirata, cheats o software malicioso."),
-            ("5️⃣ Escucha al staff", "Las decisiones del equipo de moderación son finales."),
-            ("6️⃣ Sin suplantación", "No te hagas pasar por otras personas ni por el staff."),
-            ("7️⃣ Sin doxxing", "Respetar la privacidad de todos los miembros es obligatorio."),
-            ("8️⃣ ToS de Discord", "Debes cumplir los Términos de Servicio de Discord en todo momento."),
+            ("1️⃣ Sin spam ni autopromociones", "No envíes mensajes no deseados ni te autopromociones (invitaciones al servidor, anuncios, etc.) sin el permiso de un miembro del equipo. Esto incluye enviar mensajes directos a los demás miembros."),
+            ("2️⃣ Respeto", "Trata a todos con respeto. No se tolerará absolutamente ningún acoso, persecución, sexismo, racismo o discurso de odio."),
+            ("3️⃣ Sin contenido NSFW", "No permitimos contenido obsceno o con restricción de edad. Esto incluye texto, imágenes o enlaces que presenten desnudez, sexo, violencia extrema u otro contenido gráficamente perturbador."),
+            ("4️⃣ Reporta infracciones", "Si ves algo que va en contra de las reglas o que te parece peligroso, avísale al equipo de moderación. ¡Queremos que este servidor sea un espacio agradable!"),
+            ("5️⃣ Usa los canales correctamente", "Usa cada canal para su propósito. NSFW está prohibido."),
+            ("6️⃣ Staff tiene la última palabra", "Las decisiones del equipo de moderación son finales."),
+            ("7️⃣ Sin suplantación", "No te hagas pasar por otras personas ni por el staff."),
+            ("8️⃣ Privacidad", "Respetar la privacidad de todos los miembros es obligatorio."),
+            ("9️⃣ ToS de Discord", "Debes cumplir los términos de servicio de Discord en todo momento."),
         ]
         for titulo, desc in normas:
             embed.add_field(name=titulo, value=desc, inline=False)
