@@ -43,7 +43,7 @@ NOMBRE_SERVIDOR   = "El calabozo"
 NOMBRE_YOUTUBER   = "osheito_o"
 YOUTUBE_URL       = "https://www.youtube.com/@osheitoo"
 YOUTUBE_URL_2     = "https://www.youtube.com/@Marugg242"
-NOMBRE_YOUTUBER_2 = "Marugg242"
+NOMBRE_YOUTUBER_2 = "marushansito"
 
 # ── Mensaje de bienvenida (DM) ───────────────────────────────
 DM_BIENVENIDA = """👋 **¡Hola, {nombre}!**

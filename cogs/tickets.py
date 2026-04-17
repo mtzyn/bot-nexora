@@ -9,7 +9,7 @@ import config
 TIPOS_TICKET = {
     "alianzas":       {"emoji": "🤝", "label": "Alianzas",                   "desc": "Propuestas de colaboración o alianzas con el servidor"},
     "osheito":        {"emoji": "🎥", "label": "Soporte — osheito_o",         "desc": "Dudas o consultas relacionadas con el canal de osheito_o"},
-    "marugg":         {"emoji": "🎮", "label": "Soporte — Marugg242",         "desc": "Dudas o consultas relacionadas con el canal de Marugg242"},
+    "marugg":         {"emoji": "🎮", "label": "Soporte — marushansito",       "desc": "Dudas o consultas relacionadas con el canal de marushansito"},
     "verificacion":   {"emoji": "🔐", "label": "Problema de verificación",    "desc": "No puedes verificarte o tuviste un problema con el acceso"},
     "reporte":        {"emoji": "🚨", "label": "Reportar usuario",            "desc": "Reporta a un miembro que incumple las normas"},
     "otro":           {"emoji": "📩", "label": "Otro",                        "desc": "Cualquier otra consulta que no encaje en las categorías anteriores"},
