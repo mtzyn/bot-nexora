@@ -112,6 +112,7 @@ class Welcome(commands.Cog):
                 nombre=member.display_name,
                 servidor=guild.name,
                 youtuber=config.NOMBRE_YOUTUBER,
+                youtuber2=config.NOMBRE_YOUTUBER_2,
                 yt_url=config.YOUTUBE_URL
             )
             embed_dm = discord.Embed(description=dm_texto, color=config.COLOR_BIENVENIDA)

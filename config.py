@@ -50,10 +50,10 @@ DM_BIENVENIDA = """👋 **¡Hola, {nombre}!**
 
 ¡Bienvenido/a a **{servidor}**! 🎉
 
-Somos la comunidad oficial de **{youtuber}** en Discord.
+Somos la comunidad oficial de **{youtuber}** y **{youtuber2}** en Discord.
 
 📋 **Para acceder al servidor:**
-> Ve al canal de normas y acepta las reglas
+> Lee las normas y verifícate en el canal de verificación
 
 🔗 **Canal de YouTube:** {yt_url}
 
