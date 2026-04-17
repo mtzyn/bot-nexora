@@ -6,7 +6,7 @@ import aiohttp
 import io
 import config
 
-BG_BIENVENIDA = "https://cdn.discordapp.com/attachments/1070115904362381314/1493133406152822916/5ae6a8833d_minecrafts-hidden-valley.webp?ex=69dddc59&is=69dc8ad9&hm=2b180b39b0f9638c9ee8be11458c05e081c0c9800aa0a62691d2b84930da1b00&"
+BG_BIENVENIDA = "https://4kwallpapers.com/images/wallpapers/minecraft-the-3840x2160-24242.jpg"
 BG_DESPEDIDA  = "https://assets.badlion.net/blog/minecraft-backgrounds/campfire-mountain.webp"
 
 # Fuentes de Windows (bold y regular)
@@ -113,7 +113,8 @@ class Welcome(commands.Cog):
                 servidor=guild.name,
                 youtuber=config.NOMBRE_YOUTUBER,
                 youtuber2=config.NOMBRE_YOUTUBER_2,
-                yt_url=config.YOUTUBE_URL
+                yt_url=config.YOUTUBE_URL,
+                yt_url2=config.YOUTUBE_URL_2
             )
             embed_dm = discord.Embed(description=dm_texto, color=config.COLOR_BIENVENIDA)
             embed_dm.set_thumbnail(url=guild.icon.url if guild.icon else None)

@@ -55,7 +55,8 @@ Somos la comunidad oficial de **{youtuber}** y **{youtuber2}** en Discord.
 📋 **Para acceder al servidor:**
 > Lee las normas y verifícate en el canal de verificación
 
-🔗 **Canal de YouTube:** {yt_url}
+🔗 {yt_url}
+🔗 {yt_url2}
 
 ¡Nos alegra tenerte aquí! Si tienes dudas, habla con el staff."""
 
