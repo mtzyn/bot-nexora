@@ -194,6 +194,121 @@ class ConfirmarCierreView(discord.ui.View):
 
 
 # ──────────────────────────────────────────────────────────────
+# Sistema de Alianzas
+# ──────────────────────────────────────────────────────────────
+class AlianzaModal(discord.ui.Modal, title="📋 Solicitud de Alianza"):
+    nombre_servidor = discord.ui.TextInput(
+        label="Nombre del servidor",
+        placeholder="Ej: El servidor de ejemplo",
+        max_length=100,
+        custom_id="alianza_nombre"
+    )
+    link_invitacion = discord.ui.TextInput(
+        label="Link de invitación",
+        placeholder="https://discord.gg/...",
+        max_length=100,
+        custom_id="alianza_link"
+    )
+    miembros = discord.ui.TextInput(
+        label="Cantidad de miembros",
+        placeholder="Ej: 500",
+        max_length=20,
+        custom_id="alianza_miembros"
+    )
+    tematica = discord.ui.TextInput(
+        label="Temática del servidor",
+        placeholder="Ej: Gaming, Minecraft, comunidad de YouTuber...",
+        max_length=200,
+        custom_id="alianza_tematica"
+    )
+    motivo = discord.ui.TextInput(
+        label="¿Por qué quieren aliarse con nosotros?",
+        style=discord.TextStyle.paragraph,
+        placeholder="Explica brevemente el motivo de la alianza...",
+        max_length=500,
+        custom_id="alianza_motivo"
+    )
+
+    async def on_submit(self, interaction: discord.Interaction):
+        guild     = interaction.guild
+        member    = interaction.user
+        categoria = guild.get_channel(config.CATEGORIA_TICKETS_ID)
+
+        nombre_canal = f"alianza-{member.name.lower().replace(' ', '-')}"
+        existente = discord.utils.get(guild.text_channels, name=nombre_canal)
+        if existente:
+            await interaction.response.send_message(
+                f"⚠️ Ya tienes una solicitud de alianza abierta: {existente.mention}", ephemeral=True
+            )
+            return
+
+        overwrites = {
+            guild.default_role: discord.PermissionOverwrite(view_channel=False),
+            member: discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True),
+            guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True, manage_messages=True),
+        }
+        rol_staff = guild.get_role(config.ROL_STAFF_ID)
+        if rol_staff:
+            overwrites[rol_staff] = discord.PermissionOverwrite(
+                view_channel=True, send_messages=True, read_message_history=True, manage_messages=True
+            )
+
+        canal = await guild.create_text_channel(
+            name=nombre_canal,
+            category=categoria,
+            overwrites=overwrites,
+            topic=f"Solicitud de alianza — {member} ({member.id})"
+        )
+
+        embed = discord.Embed(
+            title="🤝 Nueva solicitud de alianza",
+            description=f"**{member.mention}** ha enviado una solicitud de alianza.",
+            color=0x7F77DD,
+            timestamp=datetime.now(timezone.utc)
+        )
+        embed.add_field(name="🏷️ Servidor",          value=self.nombre_servidor.value, inline=True)
+        embed.add_field(name="👥 Miembros",           value=self.miembros.value,        inline=True)
+        embed.add_field(name="🎮 Temática",           value=self.tematica.value,        inline=False)
+        embed.add_field(name="🔗 Link de invitación", value=self.link_invitacion.value, inline=False)
+        embed.add_field(name="📝 Motivo",             value=self.motivo.value,          inline=False)
+        embed.set_thumbnail(url=member.display_avatar.url)
+        embed.set_footer(text=f"{config.NOMBRE_SERVIDOR} • Alianzas")
+
+        mención_staff = rol_staff.mention if rol_staff else ""
+        await canal.send(content=f"{member.mention} {mención_staff}", embed=embed, view=TicketControlView())
+
+        await interaction.response.send_message(
+            f"✅ Tu solicitud fue enviada: {canal.mention}\nEl staff la revisará en breve.", ephemeral=True
+        )
+
+        canal_log = interaction.client.get_channel(config.CANAL_LOGS_ID)
+        if canal_log:
+            log = discord.Embed(
+                title="🤝 Solicitud de alianza",
+                color=0x7F77DD,
+                timestamp=datetime.now(timezone.utc)
+            )
+            log.add_field(name="Usuario", value=f"{member.mention} (`{member.id}`)", inline=True)
+            log.add_field(name="Servidor", value=self.nombre_servidor.value, inline=True)
+            log.add_field(name="Canal", value=canal.mention, inline=True)
+            log.set_thumbnail(url=member.display_avatar.url)
+            await canal_log.send(embed=log)
+
+
+class AlianzaPanelView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+
+    @discord.ui.button(
+        label="🤝  Solicitar Alianza",
+        style=discord.ButtonStyle.primary,
+        custom_id="alianza_solicitar"
+    )
+    async def solicitar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.send_modal(AlianzaModal())
+
+
+# ──────────────────────────────────────────────────────────────
 # Cog principal
 # ──────────────────────────────────────────────────────────────
 class Tickets(commands.Cog):
@@ -202,6 +317,7 @@ class Tickets(commands.Cog):
         bot.add_view(TicketPanelView())
         bot.add_view(TicketControlView())
         bot.add_view(ConfirmarCierreView())
+        bot.add_view(AlianzaPanelView())
 
     @discord.app_commands.command(name="setup_tickets", description="Publica el panel de tickets")
     @discord.app_commands.checks.has_permissions(administrator=True)
@@ -219,6 +335,28 @@ class Tickets(commands.Cog):
 
         await interaction.channel.send(embed=embed, view=TicketPanelView())
         await interaction.response.send_message("✅ Panel de tickets publicado.", ephemeral=True)
+
+    @discord.app_commands.command(name="setup_alianzas", description="Publica el panel de solicitud de alianzas")
+    @discord.app_commands.checks.has_permissions(administrator=True)
+    async def setup_alianzas(self, interaction: discord.Interaction):
+        embed = discord.Embed(
+            title="🤝 Alianzas — El calabozo",
+            description=(
+                f"¿Quieres unir tu servidor con **{config.NOMBRE_SERVIDOR}**?\n\n"
+                "Pulsa el botón de abajo para enviar tu solicitud de alianza. "
+                "Completa el formulario con los datos de tu servidor y el staff se pondrá en contacto contigo.\n\n"
+                "📌 **Requisitos mínimos:**\n"
+                "• Servidor activo y organizado\n"
+                "• Temática compatible con la comunidad\n"
+                "• Respeto mutuo entre servidores"
+            ),
+            color=0x7F77DD
+        )
+        embed.set_image(url="https://media0.giphy.com/media/q0s0NVKnLk5WGvsLh3/giphy.gif")
+        embed.set_footer(text=f"{config.NOMBRE_SERVIDOR} • Alianzas")
+
+        await interaction.channel.send(embed=embed, view=AlianzaPanelView())
+        await interaction.response.send_message("✅ Panel de alianzas publicado.", ephemeral=True)
 
     @discord.app_commands.command(name="cerrar_ticket", description="Cierra el ticket actual")
     @discord.app_commands.checks.has_permissions(manage_channels=True)
