@@ -15,7 +15,7 @@ intents.guilds = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-COGS = ["cogs.welcome", "cogs.verification", "cogs.logs", "cogs.antiraid", "cogs.youtube", "cogs.tickets", "cogs.comandos"]
+COGS = ["cogs.welcome", "cogs.verification", "cogs.logs", "cogs.antiraid", "cogs.youtube", "cogs.tickets", "cogs.comandos", "cogs.propuestas"]
 
 ACTIVIDADES = itertools.cycle([
     (discord.ActivityType.watching,   "Viendo a osheito_o 🎥"),
@@ -37,8 +37,12 @@ async def on_ready():
             print(f"[ERROR] No se pudo cargar {cog}: {e}")
 
     guild = discord.Object(id=config.GUILD_ID)
+
+    # Copiar comandos al servidor y borrar los globales
     bot.tree.copy_global_to(guild=guild)
-    await bot.tree.sync(guild=guild)
+    bot.tree.clear_commands(guild=None)   # vacía el árbol global
+    await bot.tree.sync(guild=None)       # elimina comandos globales de Discord
+    await bot.tree.sync(guild=guild)      # registra solo en el servidor
     rotar_actividad.start()
     print(f"\n✅ Bot listo como {bot.user} (ID: {bot.user.id})")
     print(f"   Servidores: {len(bot.guilds)}")
