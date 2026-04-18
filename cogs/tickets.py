@@ -319,6 +319,7 @@ class Tickets(commands.Cog):
         bot.add_view(ConfirmarCierreView())
         bot.add_view(AlianzaPanelView())
 
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="setup_tickets", description="Publica el panel de tickets")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def setup_tickets(self, interaction: discord.Interaction):
@@ -336,6 +337,7 @@ class Tickets(commands.Cog):
         await interaction.channel.send(embed=embed, view=TicketPanelView())
         await interaction.response.send_message("✅ Panel de tickets publicado.", ephemeral=True)
 
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="setup_alianzas", description="Publica el panel de solicitud de alianzas")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def setup_alianzas(self, interaction: discord.Interaction):
@@ -358,6 +360,7 @@ class Tickets(commands.Cog):
         await interaction.channel.send(embed=embed, view=AlianzaPanelView())
         await interaction.response.send_message("✅ Panel de alianzas publicado.", ephemeral=True)
 
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="cerrar_ticket", description="Cierra el ticket actual")
     @discord.app_commands.checks.has_permissions(manage_channels=True)
     async def cerrar_ticket(self, interaction: discord.Interaction):

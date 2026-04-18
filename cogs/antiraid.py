@@ -101,6 +101,7 @@ class AntiRaid(commands.Cog):
                 pass
 
     # ── Comando: desactivar lockdown ───────────────────────────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="desactivar_lockdown", description="Desactiva el modo anti-raid")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def desactivar_lockdown(self, interaction: discord.Interaction):
@@ -118,6 +119,7 @@ class AntiRaid(commands.Cog):
             "✅ Modo lockdown desactivado. El servidor vuelve a la normalidad.", ephemeral=True
         )
 
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="estado_raid", description="Estado del sistema anti-raid")
     @discord.app_commands.checks.has_permissions(manage_guild=True)
     async def estado_raid(self, interaction: discord.Interaction):

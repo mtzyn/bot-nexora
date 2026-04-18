@@ -89,6 +89,7 @@ class YouTube(commands.Cog):
     # ──────────────────────────────────────────────────────────
     # Comando: anunciar video manualmente
     # ──────────────────────────────────────────────────────────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="anunciar_video", description="Anuncia un video de YouTube manualmente")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def anunciar_video_manual(
@@ -108,6 +109,7 @@ class YouTube(commands.Cog):
     # ──────────────────────────────────────────────────────────
     # Comando: dar rol de suscriptor manualmente
     # ──────────────────────────────────────────────────────────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="dar_rol_suscriptor", description="Asigna el rol de suscriptor a un miembro")
     @discord.app_commands.checks.has_permissions(manage_roles=True)
     async def dar_rol_suscriptor(self, interaction: discord.Interaction, miembro: discord.Member):
@@ -123,6 +125,7 @@ class YouTube(commands.Cog):
     # ──────────────────────────────────────────────────────────
     # Comando: embed de info del canal de YouTube
     # ──────────────────────────────────────────────────────────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="youtube_info", description="Muestra información del canal de YouTube")
     async def youtube_info(self, interaction: discord.Interaction):
         embed = discord.Embed(

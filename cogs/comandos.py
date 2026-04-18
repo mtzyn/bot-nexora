@@ -8,6 +8,7 @@ class Comandos(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="setup_comandos", description="Publica el embed de comandos de UnbelievaBoat")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def setup_comandos(self, interaction: discord.Interaction):

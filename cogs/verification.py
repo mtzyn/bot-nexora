@@ -111,6 +111,7 @@ class Verification(commands.Cog):
         await verificar_miembro(member, guild, self.bot)
 
     # ── /setup_bienvenida — embed de verificación con reacción ✅
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="setup_bienvenida", description="Publica el embed de verificación con reacción ✅")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def setup_bienvenida(self, interaction: discord.Interaction):
@@ -145,6 +146,7 @@ class Verification(commands.Cog):
         await interaction.response.send_message("✅ Panel de verificación publicado.", ephemeral=True)
 
     # ── /setup_normas — solo las reglas, sin verificación ─────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="setup_normas", description="Publica las reglas del servidor")
     @discord.app_commands.checks.has_permissions(administrator=True)
     async def setup_normas(self, interaction: discord.Interaction):
@@ -174,6 +176,7 @@ class Verification(commands.Cog):
         await interaction.response.send_message("✅ Normas publicadas.", ephemeral=True)
 
     # ── Verificar manualmente ──────────────────────────────────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="verificar", description="Verifica manualmente a un miembro")
     @discord.app_commands.checks.has_permissions(manage_roles=True)
     async def verificar_manual(self, interaction: discord.Interaction, miembro: discord.Member):
@@ -183,6 +186,7 @@ class Verification(commands.Cog):
         )
 
     # ── Ver pendientes ─────────────────────────────────────────
+    @discord.app_commands.default_permissions(administrator=True)
     @discord.app_commands.command(name="pendientes", description="Lista de miembros sin verificar")
     @discord.app_commands.checks.has_permissions(manage_roles=True)
     async def listar_pendientes(self, interaction: discord.Interaction):
