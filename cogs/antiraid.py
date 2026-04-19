@@ -19,13 +19,7 @@ class AntiRaid(commands.Cog):
 
         ahora = datetime.now(timezone.utc)
 
-        # ── 1. Verificar edad mínima de la cuenta ─────────────
-        dias_cuenta = (ahora - member.created_at).days
-        if dias_cuenta < config.MIN_EDAD_CUENTA_DIAS:
-            await self._kick_cuenta_nueva(member, dias_cuenta)
-            return
-
-        # ── 2. Detector de raid (demasiados joins por minuto) ──
+        # ── Detector de raid (demasiados joins por minuto) ──
         async with self._lock:
             self.join_times.append(ahora)
             # Limpiar joins de hace más de 1 minuto
