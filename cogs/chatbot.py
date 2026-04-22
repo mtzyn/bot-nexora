@@ -1,15 +1,17 @@
 import discord
 from discord.ext import commands
-import aiohttp
 import os
+from pathlib import Path
 from collections import defaultdict, deque
 from dotenv import load_dotenv
+from groq import AsyncGroq
 import config
 
-load_dotenv()   # asegura que lee el .env si no estaba cargado
+# Ruta absoluta al .env (cogs/ está dentro de discord_bot/)
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(ENV_PATH)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL   = "llama-3.3-70b-versatile"
 
 print(f"[Chatbot] GROQ_API_KEY cargada: {'SÍ' if GROQ_API_KEY else 'NO'} (longitud: {len(GROQ_API_KEY) if GROQ_API_KEY else 0})")
@@ -41,59 +43,42 @@ HISTORIAL_MAX = 10
 class Chatbot(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        # historial por canal: {channel_id: deque de mensajes}
+        self.client = AsyncGroq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
         self.historial: dict[int, deque] = defaultdict(lambda: deque(maxlen=HISTORIAL_MAX))
 
     async def _pedir_groq(self, mensajes: list[dict]) -> tuple[str | None, str | None]:
-        """Devuelve (respuesta, error). Si hay error, respuesta es None."""
-        if not GROQ_API_KEY:
+        if not self.client:
             return None, "GROQ_API_KEY no configurada"
 
-        payload = {
-            "model": GROQ_MODEL,
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + mensajes,
-            "temperature": 0.9,
-            "max_tokens": 300,
-        }
-        headers = {
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type": "application/json",
-        }
-
-        timeout = aiohttp.ClientTimeout(total=30)
         try:
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.post(GROQ_URL, json=payload, headers=headers) as resp:
-                    texto = await resp.text()
-                    if resp.status != 200:
-                        print(f"[Chatbot] Groq error {resp.status}: {texto[:500]}")
-                        return None, f"HTTP {resp.status}: {texto[:150]}"
-                    import json
-                    data = json.loads(texto)
-                    return data["choices"][0]["message"]["content"].strip(), None
+            completion = await self.client.chat.completions.create(
+                model=GROQ_MODEL,
+                messages=[{"role": "system", "content": SYSTEM_PROMPT}] + mensajes,
+                temperature=0.9,
+                max_tokens=300,
+            )
+            return completion.choices[0].message.content.strip(), None
         except Exception as e:
-            print(f"[Chatbot] Excepción: {type(e).__name__}: {e}")
+            print(f"[Chatbot] {type(e).__name__}: {e}")
             return None, f"{type(e).__name__}: {e}"
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        # Ignorar bots y mensajes del propio bot
         if message.author.bot:
             return
         if not message.guild or message.guild.id != config.GUILD_ID:
             return
 
-        es_canal_ia  = message.channel.id == config.CANAL_CHAT_IA_ID
-        es_mencion   = self.bot.user in message.mentions
+        es_canal_ia = message.channel.id == config.CANAL_CHAT_IA_ID
+        es_mencion  = self.bot.user in message.mentions
 
         if not es_canal_ia and not es_mencion:
             return
 
-        # Ignorar comandos con prefijo (!money, !work, etc.) para no interferir con UnbelievaBoat
         if message.content.startswith(("!", "/", ".", "-")):
             return
 
-        # Limpiar la mención del texto
+        # Limpiar menciones del texto
         contenido = message.content
         for m in message.mentions:
             contenido = contenido.replace(f"<@{m.id}>", "").replace(f"<@!{m.id}>", "")
@@ -102,7 +87,6 @@ class Chatbot(commands.Cog):
         if not contenido:
             return
 
-        # Construir historial
         hist = self.historial[message.channel.id]
         hist.append({"role": "user", "content": f"{message.author.display_name}: {contenido}"})
 
@@ -115,7 +99,6 @@ class Chatbot(commands.Cog):
 
         hist.append({"role": "assistant", "content": respuesta})
 
-        # Cortar respuestas demasiado largas para Discord (max 2000)
         if len(respuesta) > 1990:
             respuesta = respuesta[:1990] + "..."
 
