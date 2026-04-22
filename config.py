@@ -14,6 +14,7 @@ CANAL_LOGS_ID         = 1493103886284881951   # #staff-logs
 CANAL_MIEMBROS_ID     = 1493111786264858714   # Canal contador "👥 Miembros: X"
 CANAL_YOUTUBE_ID      = 1493112000866291732   # #anuncios-youtube
 CANAL_TICKETS_ID      = 1493125610296442970   # Canal donde va el panel de tickets
+CANAL_CHAT_IA_ID      = 1496354046313762969   # Canal donde NEXORA responde a todo sin mención
 CATEGORIA_TICKETS_ID  = 1493035146859905185   # Categoría donde se crean los tickets
 
 # ── IDs de roles ─────────────────────────────────────────────

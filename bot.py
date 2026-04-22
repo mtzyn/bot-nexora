@@ -15,7 +15,7 @@ intents.guilds = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-COGS = ["cogs.welcome", "cogs.verification", "cogs.logs", "cogs.antiraid", "cogs.youtube", "cogs.tickets", "cogs.comandos", "cogs.propuestas"]
+COGS = ["cogs.welcome", "cogs.verification", "cogs.logs", "cogs.antiraid", "cogs.youtube", "cogs.tickets", "cogs.comandos", "cogs.propuestas", "cogs.chatbot"]
 
 ACTIVIDADES = itertools.cycle([
     (discord.ActivityType.watching,   "Viendo a osheito_o 🎥"),
