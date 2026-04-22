@@ -9,12 +9,13 @@ import config
 
 # Ruta absoluta al .env (cogs/ está dentro de discord_bot/)
 ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(ENV_PATH)
+load_dotenv(ENV_PATH, override=True)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL   = "llama-3.3-70b-versatile"
 
-print(f"[Chatbot] GROQ_API_KEY cargada: {'SÍ' if GROQ_API_KEY else 'NO'} (longitud: {len(GROQ_API_KEY) if GROQ_API_KEY else 0})")
+print(f"[Chatbot] .env path: {ENV_PATH} (existe: {ENV_PATH.exists()})")
+print(f"[Chatbot] GROQ_API_KEY: {'SÍ' if GROQ_API_KEY else 'NO'} (longitud: {len(GROQ_API_KEY) if GROQ_API_KEY else 0})")
 
 SYSTEM_PROMPT = f"""Eres NEXORA, el bot oficial de Discord del servidor "{config.NOMBRE_SERVIDOR}", la comunidad de los YouTubers osheito_o y marushansito (también conocido como Marugg242).
 
