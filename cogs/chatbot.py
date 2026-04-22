@@ -3,11 +3,16 @@ from discord.ext import commands
 import aiohttp
 import os
 from collections import defaultdict, deque
+from dotenv import load_dotenv
 import config
+
+load_dotenv()   # asegura que lee el .env si no estaba cargado
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_URL     = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL   = "llama-3.3-70b-versatile"
+
+print(f"[Chatbot] GROQ_API_KEY cargada: {'SÍ' if GROQ_API_KEY else 'NO'} (longitud: {len(GROQ_API_KEY) if GROQ_API_KEY else 0})")
 
 SYSTEM_PROMPT = f"""Eres NEXORA, el bot oficial de Discord del servidor "{config.NOMBRE_SERVIDOR}", la comunidad de los YouTubers osheito_o y marushansito (también conocido como Marugg242).
 
@@ -39,9 +44,10 @@ class Chatbot(commands.Cog):
         # historial por canal: {channel_id: deque de mensajes}
         self.historial: dict[int, deque] = defaultdict(lambda: deque(maxlen=HISTORIAL_MAX))
 
-    async def _pedir_groq(self, mensajes: list[dict]) -> str | None:
+    async def _pedir_groq(self, mensajes: list[dict]) -> tuple[str | None, str | None]:
+        """Devuelve (respuesta, error). Si hay error, respuesta es None."""
         if not GROQ_API_KEY:
-            return None
+            return None, "GROQ_API_KEY no configurada"
 
         payload = {
             "model": GROQ_MODEL,
@@ -54,18 +60,20 @@ class Chatbot(commands.Cog):
             "Content-Type": "application/json",
         }
 
+        timeout = aiohttp.ClientTimeout(total=30)
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(GROQ_URL, json=payload, headers=headers, timeout=30) as resp:
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.post(GROQ_URL, json=payload, headers=headers) as resp:
+                    texto = await resp.text()
                     if resp.status != 200:
-                        err = await resp.text()
-                        print(f"[Chatbot] Groq error {resp.status}: {err[:200]}")
-                        return None
-                    data = await resp.json()
-                    return data["choices"][0]["message"]["content"].strip()
+                        print(f"[Chatbot] Groq error {resp.status}: {texto[:500]}")
+                        return None, f"HTTP {resp.status}: {texto[:150]}"
+                    import json
+                    data = json.loads(texto)
+                    return data["choices"][0]["message"]["content"].strip(), None
         except Exception as e:
-            print(f"[Chatbot] Excepción: {e}")
-            return None
+            print(f"[Chatbot] Excepción: {type(e).__name__}: {e}")
+            return None, f"{type(e).__name__}: {e}"
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -99,9 +107,10 @@ class Chatbot(commands.Cog):
         hist.append({"role": "user", "content": f"{message.author.display_name}: {contenido}"})
 
         async with message.channel.typing():
-            respuesta = await self._pedir_groq(list(hist))
+            respuesta, error = await self._pedir_groq(list(hist))
 
         if not respuesta:
+            await message.reply(f"⚠️ Error: `{error}`", mention_author=False)
             return
 
         hist.append({"role": "assistant", "content": respuesta})

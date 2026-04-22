@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "WebFetch(domain:unbelievaboat.com)"
+      "WebFetch(domain:unbelievaboat.com)",
+      "WebFetch(domain:console.groq.com)"
     ]
   }
 }
